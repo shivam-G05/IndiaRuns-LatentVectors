@@ -3,8 +3,17 @@ const path = require('path');
 const { parse } = require('csv-parse/sync');
 const { runPythonJSON, REPO_ROOT } = require('../services/pythonBridge');
 
+// Python-backed interactive features (custom-JD re-rank, AI explain) need
+// torch/sentence-transformers/the 150MB embeddings file — too heavy for a
+// free-tier instance. Off by default; set ENABLE_PYTHON_FEATURES=true only
+// where Python + IndiaRuns/.venv + data/processed/ are actually set up
+// (e.g. running locally, or a paid host with enough RAM/disk).
+const PYTHON_FEATURES_ENABLED = process.env.ENABLE_PYTHON_FEATURES === 'true';
+
 const SUBMISSION_CSV = path.join(REPO_ROOT, 'output', 'submission.csv');
 const SHORTLIST_DETAILS = path.join(REPO_ROOT, 'output', 'shortlist_details.json');
+const JD_INFO = path.join(REPO_ROOT, 'output', 'jd_info.json');
+const STATS_INFO = path.join(REPO_ROOT, 'output', 'stats.json');
 
 function readSubmission() {
     if (!fs.existsSync(SUBMISSION_CSV)) return [];
@@ -15,6 +24,11 @@ function readSubmission() {
 function readShortlistDetails() {
     if (!fs.existsSync(SHORTLIST_DETAILS)) return {};
     return JSON.parse(fs.readFileSync(SHORTLIST_DETAILS, 'utf-8'));
+}
+
+function readStaticJSON(filePath, fallback) {
+    if (!fs.existsSync(filePath)) return fallback;
+    return JSON.parse(fs.readFileSync(filePath, 'utf-8'));
 }
 
 async function getShortlist(req, res) {
@@ -49,24 +63,26 @@ async function getCandidate(req, res) {
 }
 
 async function getJD(req, res) {
-    try {
-        const jd = await runPythonJSON('scripts/jd_info.py', [], { timeoutMs: 30000 });
-        res.status(200).json(jd);
-    } catch (error) {
-        res.status(500).json({ message: 'Failed to load JD profile', error: error.message });
-    }
+    // Static snapshot committed to output/jd_info.json — no Python needed to
+    // serve it. Regenerate with `python scripts/jd_info.py > output/jd_info.json`
+    // if ranking_engine/jd_profile.py changes.
+    const jd = readStaticJSON(JD_INFO, null);
+    if (!jd) return res.status(503).json({ message: 'JD info not available in this deployment' });
+    res.status(200).json(jd);
 }
 
 async function getStats(req, res) {
-    try {
-        const stats = await runPythonJSON('scripts/stats.py', [], { timeoutMs: 30000 });
-        res.status(200).json(stats);
-    } catch (error) {
-        res.status(500).json({ message: 'Failed to load stats', error: error.message });
-    }
+    // Static snapshot committed to output/stats.json — see getJD note.
+    const stats = readStaticJSON(STATS_INFO, { features_ready: false });
+    res.status(200).json(stats);
 }
 
 async function rerank(req, res) {
+    if (!PYTHON_FEATURES_ENABLED) {
+        return res.status(501).json({
+            message: 'Custom-JD re-ranking is disabled on this deployment (needs a full Python + embeddings setup). Run the dashboard locally to use this — see README.',
+        });
+    }
     try {
         const jdText = (req.body && req.body.jd_text) || '';
         const ranked = await runPythonJSON('scripts/rank_json.py', [], {
@@ -80,6 +96,11 @@ async function rerank(req, res) {
 }
 
 async function explainCandidate(req, res) {
+    if (!PYTHON_FEATURES_ENABLED) {
+        return res.status(501).json({
+            message: 'AI explain is disabled on this deployment. Run the dashboard locally with an OPENAI_API_KEY to use this — see README.',
+        });
+    }
     try {
         const details = readShortlistDetails();
         const candidate = details[req.params.id];

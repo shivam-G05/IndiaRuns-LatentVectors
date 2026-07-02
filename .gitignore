@@ -20,9 +20,13 @@ data/processed/*.parquet
 data/processed/*.npy
 data/processed/*.log
 
-# Generated outputs
-output/*.csv
-output/*.json
+# Generated outputs — but keep the small final artifacts the free-tier
+# backend deployment serves directly (no Python needed to serve these).
+output/*
+!output/submission.csv
+!output/shortlist_details.json
+!output/jd_info.json
+!output/stats.json
 
 # OS
 .DS_Store
