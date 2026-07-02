@@ -1,0 +1,224 @@
+.app {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px;
+  text-align: left;
+}
+
+header h1 {
+  margin: 0 0 4px;
+  font-size: 28px;
+}
+
+.tagline {
+  color: #9aa1ac;
+  margin: 0 0 12px;
+}
+
+.stats-bar {
+  display: flex;
+  gap: 18px;
+  font-size: 13px;
+  color: #7fdba0;
+  margin-bottom: 8px;
+}
+
+.jd-panel {
+  margin: 16px 0;
+}
+
+.link-btn {
+  background: none;
+  border: 1px solid #444;
+  color: #ccc;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.jd-editor {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.jd-editor textarea {
+  width: 100%;
+  font-family: inherit;
+  font-size: 13px;
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid #444;
+  background: #1a1a1a;
+  color: #eee;
+  box-sizing: border-box;
+}
+
+.jd-editor button,
+.ai-explain button {
+  align-self: flex-start;
+  background: #2f6fed;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.jd-editor button:disabled,
+.ai-explain button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.error {
+  color: #ff8080;
+}
+
+.main-layout {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+}
+
+.table-wrap {
+  flex: 1;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+th, td {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid #2a2a2a;
+  vertical-align: top;
+}
+
+tbody tr {
+  cursor: pointer;
+}
+
+tbody tr:hover {
+  background: #1e1e1e;
+}
+
+.row-selected {
+  background: #16233d;
+}
+
+.col-rank { width: 30px; color: #888; }
+.col-id { width: 120px; font-family: monospace; font-size: 12px; }
+.col-title { width: 180px; }
+.col-score { width: 140px; }
+.col-reasoning { max-width: 420px; color: #c9c9c9; }
+
+.sub {
+  font-size: 11px;
+  color: #888;
+}
+
+.score-bar {
+  position: relative;
+  background: #2a2a2a;
+  border-radius: 4px;
+  height: 18px;
+  width: 120px;
+}
+
+.score-bar-fill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #2f6fed, #7fdba0);
+  border-radius: 4px;
+}
+
+.score-bar-label {
+  position: relative;
+  z-index: 1;
+  font-size: 11px;
+  padding-left: 4px;
+  line-height: 18px;
+  mix-blend-mode: difference;
+  color: white;
+}
+
+.detail-panel {
+  width: 420px;
+  flex-shrink: 0;
+  background: #161616;
+  border: 1px solid #2a2a2a;
+  border-radius: 8px;
+  padding: 16px;
+  position: sticky;
+  top: 16px;
+  max-height: 85vh;
+  overflow-y: auto;
+}
+
+.close-btn {
+  background: none;
+  border: none;
+  color: #999;
+  cursor: pointer;
+  float: right;
+}
+
+.headline {
+  color: #9aa1ac;
+  font-style: italic;
+}
+
+.grid-2 {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.career-item {
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+
+.career-item p {
+  color: #b7b7b7;
+  margin: 4px 0 0;
+}
+
+.signals-list {
+  font-size: 13px;
+  padding-left: 18px;
+}
+
+.skills-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  background: #23324e;
+  padding: 3px 8px;
+  border-radius: 12px;
+  font-size: 11px;
+}
+
+.ai-explain {
+  margin-top: 16px;
+  border-top: 1px solid #2a2a2a;
+  padding-top: 12px;
+}
+
+.explanation {
+  margin-top: 10px;
+  background: #10251a;
+  padding: 10px;
+  border-radius: 6px;
+  font-size: 13px;
+}

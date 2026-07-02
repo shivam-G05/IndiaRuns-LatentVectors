@@ -1,0 +1,29 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Node
+node_modules/
+frontend/dist/
+
+# Secrets
+.env
+backend/.env
+
+# Raw dataset (large; organizer-provided, not ours to redistribute)
+data/raw/candidates.jsonl
+data/raw/candidates_sample*.jsonl
+
+# Precomputed artifacts (large; regenerate with scripts/run_precompute.py)
+data/processed/*.parquet
+data/processed/*.npy
+data/processed/*.log
+
+# Generated outputs
+output/*.csv
+output/*.json
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,16 @@
+# Core (needed by rank.py — the scored, compute-constrained path)
+numpy==2.4.6
+pandas==3.0.3
+pyarrow==24.0.0
+sentence-transformers==5.6.0
+# torch is installed separately (see README) from the CPU-only wheel index —
+# that keeps the install small and guarantees no CUDA/GPU code path is used.
+
+# Only used by ranking_engine/precompute.py (offline pre-computation, not the
+# scored ranking step)
+tqdm==4.68.3
+
+# Only used by ranking_engine/llm_explain.py — the dashboard's optional
+# "explain with AI" feature. rank.py never imports this module.
+openai==2.44.0
+python-dotenv==1.2.2
