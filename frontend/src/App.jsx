@@ -1,6 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
 import './App.css'
 
+// In dev, this is empty and Vite's proxy (vite.config.js) forwards /api/* to
+// the local backend. In a static production build there is no proxy, so
+// VITE_API_BASE_URL must point at wherever the backend is actually hosted
+// (e.g. https://your-backend.onrender.com) — set it in your static host's
+// environment variables before building/deploying.
+const API_BASE = import.meta.env.VITE_API_BASE_URL || ''
+
 const fmtPct = (v) => (v == null ? '—' : `${Math.round(v * 100)}%`)
 
 function ScoreBar({ score }) {
@@ -37,7 +44,7 @@ function DetailPanel({ candidateId, onClose }) {
   useEffect(() => {
     setData(null); setError(null); setExplanation(null)
     if (!candidateId) return
-    fetch(`/api/candidates/${candidateId}`)
+    fetch(`${API_BASE}/api/candidates/${candidateId}`)
       .then((r) => r.json())
       .then((d) => (d.candidate ? setData(d) : setError(d.message || 'Not found')))
       .catch((e) => setError(e.message))
@@ -48,7 +55,7 @@ function DetailPanel({ candidateId, onClose }) {
   const askAI = async () => {
     setExplaining(true)
     try {
-      const r = await fetch(`/api/candidates/${candidateId}/explain`, {
+      const r = await fetch(`${API_BASE}/api/candidates/${candidateId}/explain`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}',
       })
       const d = await r.json()
@@ -121,9 +128,9 @@ export default function App() {
 
   useEffect(() => {
     Promise.all([
-      fetch('/api/shortlist').then((r) => r.json()),
-      fetch('/api/stats').then((r) => r.json()),
-      fetch('/api/jd').then((r) => r.json()),
+      fetch(`${API_BASE}/api/shortlist`).then((r) => r.json()),
+      fetch(`${API_BASE}/api/stats`).then((r) => r.json()),
+      fetch(`${API_BASE}/api/jd`).then((r) => r.json()),
     ])
       .then(([sl, st, jdInfo]) => {
         setShortlist(sl.shortlist || [])
@@ -139,7 +146,7 @@ export default function App() {
     setReranking(true)
     setError(null)
     try {
-      const r = await fetch('/api/rank', {
+      const r = await fetch(`${API_BASE}/api/rank`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ jd_text: customJd }),

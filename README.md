@@ -102,6 +102,29 @@ narrate the already-computed score breakdown in plain language. This is
 strictly a dashboard convenience — `rank.py` never imports this code path, so
 it makes zero difference to compute-constraint compliance.
 
+### Deploying the frontend as a static site
+
+`frontend/src/App.jsx` calls `/api/...` as relative paths. In dev, Vite's
+proxy (`frontend/vite.config.js`) forwards those to `localhost:4000` — but a
+static production build has no proxy, so relative calls would 404 against
+whatever host is serving the static files. Set **`VITE_API_BASE_URL`** to
+your publicly-reachable backend URL before building:
+
+```bash
+# in your static host's dashboard (Netlify/Vercel/etc.), set the env var:
+VITE_API_BASE_URL=https://your-backend-host.example.com
+
+# or locally, before building:
+VITE_API_BASE_URL=https://your-backend-host.example.com npm run build
+```
+
+See `frontend/.env.example`. The backend itself (`backend/`) is a stateful
+Node process that spawns Python and reads local data files — it isn't a fit
+for static hosting and needs a real Node host (Render, Railway, Fly.io, a
+VPS, etc.) with `IndiaRuns/.venv`, `data/processed/`, and `output/` present.
+The backend already sets `cors({})` (allow all origins), so no CORS config
+is needed on that side once it's deployed.
+
 ## Repo layout
 
 ```
